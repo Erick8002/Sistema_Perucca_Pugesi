@@ -68,6 +68,9 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
     useEffect(() => {
       function handleClickOutside(event) {
         if(isCategoryModalOpen) return;
+        if (event.target.closest("[data-sonner-toaster]")){
+          return;
+        }
         if (selectRef.current && !selectRef.current.contains(event.target)) {
           resetForm();
           onClose();
