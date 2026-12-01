@@ -52,6 +52,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
     const [installment, setInstallment] = useState("1");
     const [attachedFiles, setAttachedFiles] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [linkInput, setLinkInput] = useState("");
 
     useEffect(() => {
       if (isOpen && selectedAccount) {
@@ -214,6 +215,27 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
 
       setAttachedFiles((prev) => [...prev, ...newFiles]);
     };
+
+    const handleAddLink = () => {
+      const trimmedUrl = linkInput.trim();
+      if(!trimmedUrl) return;
+
+      const validUrl = /^https?:\/\//i.test(trimmedUrl)
+        ? trimmedUrl
+        : `https://${trimmedUrl}`;
+
+        setAttachedFiles((prev) => [
+          ...prev,
+          {
+            name: validUrl,
+            url: validUrl,
+            type: "boleto_url",
+            inLink: true,
+          }
+        ]);
+        
+        setLinkInput("");
+    }
     
     const handleSubmit = async (e) => {
       e.preventDefault();
@@ -559,7 +581,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
               )}
             </div>
 
-            {/* Área de Upload de Comprovante */}
+            {/* Área de Upload */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1">
                 Arquivos (Opcional)
@@ -577,7 +599,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
                   <Upload size={24} />
                 </div>
                 <span className="rounded-md bg-slate-200 px-3 py-1 text-xs font-medium text-slate-700 mb-1">
-                  {formData.file ? formData.file.name : "Procurar"}
+                  Procurar
                 </span>
                 <p className="text-xs text-slate-400">
                   Arraste o arquivo aqui ou clique para selecionar <br /> (PDF,
@@ -644,6 +666,35 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
                 })}
               </div>
             )}
+
+            {/* Campo para adicionar link externo */}
+            <div className="mt-3">
+              <label className="block text-sm font-semibold text-slate-600 mb-1">
+                Ou cole um link (Boleto / NF-e online)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  value={linkInput}
+                  onChange={(e) => setLinkInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault(); // Evita enviar o formulário inteiro ao apertar Enter
+                      handleAddLink();
+                    }
+                  }}
+                  placeholder="https://..."
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddLink}
+                  className="rounded-lg bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700 transition-colors"
+                >
+                  Adicionar
+                </button>
+              </div>
+            </div>
 
             {/* Botões de Ação */}
             <div className="flex justify-end gap-3 pt-4">
