@@ -362,9 +362,24 @@ export default function App() {
   const handleDeleteCategory = async (e, categoryToDelete) => {
       e.stopPropagation();
       e.preventDefault();
-      if(!window.confirm(`Tem certeza que deseja excluir a categoria "${categoryToDelete}"`)) {
-        return;
-      }
+      
+      toast.warning(`Excluir a categoria "${categoryToDelete}"?`, {
+        description: "Essa ação não pode ser desfeita.",
+        duration: 5000,
+        action: {
+          label: "Excluir",
+          onClick: async () => {
+            try {
+              toast.success(`Categoria "${categoryToDelete}" excluída!`);
+            } catch (error) {
+              toast.error("Erro ao excluir categoria.");
+            }
+          },
+        },
+        cancel: {
+          label: "Cancelar",
+        },
+      });
 
       try {
         const encodedName = encodeURIComponent(categoryToDelete);
