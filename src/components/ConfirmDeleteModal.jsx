@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { toast, Toaster } from 'sonner';
 
 export default function ConfirmDeleteModal({ isOpen, onClose, onConfirm, title, description }) {
   const [loading, setLoading] = useState(false);
@@ -11,8 +12,9 @@ export default function ConfirmDeleteModal({ isOpen, onClose, onConfirm, title, 
     try {
       await onConfirm(); // Executa a função de exclusão passada por prop
     } catch (error) {
-      console.error("Erro ao excluir:", error);
+      toast.error("Erro ao excluir:", error);
     } finally {
+      toast.success("Transação deletada com sucesso");
       setLoading(false);
       onClose(); // Fecha o modal após concluir
     }

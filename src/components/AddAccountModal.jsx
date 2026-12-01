@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import CustomSelect from './CustomSelect';
+import { toast } from 'sonner';
 
 const initialFormData = {
   name: '',
@@ -68,13 +69,14 @@ export default function AddAccountModal({
       setFormData(initialFormData);
       onClose();
     } catch (submitError) {
-      console.error('Erro ao criar conta:', submitError);
+      toast.error('Erro ao criar conta:', submitError);
       setError(
         submitError instanceof Error
           ? submitError.message
           : 'Não foi possível salvar a conta. Tente novamente.',
       );
     } finally {
+      toast.success("Conta adicionada com sucesso");
       setLoading(false);
     }
   };

@@ -175,8 +175,6 @@ export default function TransactionsTable({
         setTransactions((prev) => [...formatedTransactions, ...prev]);
       }
 
-      toast.success("Transação salva com sucesso.")
-
       setIsModalOpen(false);
       setEditingTransaction(null);
       setCurrentPage(1);
