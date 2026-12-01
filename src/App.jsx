@@ -10,6 +10,7 @@ import AddAccountModal from "./components/AddAccountModal";
 import LoginPage from "./pages/LoginPage";
 import { AuthProvider,  useAuth } from "./contexts/AuthContext";
 import { data } from "autoprefixer";
+import { toast, Toaster } from "sonner";
 
 const monthOptions = [
   "Selecione o mês",
@@ -297,7 +298,7 @@ export default function App() {
       }
     } catch (error) {
       console.error("Erro ao encerrar sessão:", error);
-      alert("Não foi possível sair da sua conta. Tente novamente.");
+      toast.error("Não foi possível sair da sua conta. Tente novamente.");
     }
   };
 
@@ -354,7 +355,7 @@ export default function App() {
 
     } catch (error) {
       console.error("Erro ao excluir conta: ", error.message);
-      alert(error.message);
+      toast.error(error.message);
     }
   };
 
@@ -392,7 +393,7 @@ export default function App() {
         }
       } catch(error) {
         console.error("Erro ao excluir categoria: ", error.message);
-        alert(error.message);
+        toast.error(error.message);
       }
     };
 
@@ -424,82 +425,85 @@ export default function App() {
         return createdCategory  
       } catch (error) {
         console.error("Erro ao criar categoria:", error.message);
-        alert(error.message);
+        toast.error(error.message);
         return null;
       }
     };
 
   return (
-    <div className="flex min-h-screen bg-[#F4F4F6] text-gray-800 font-sans">
-      <Sidebar />
+    <>
+      <Toaster position="top-right" richColors closeButton/>
+      <div className="flex min-h-screen bg-[#F4F4F6] text-gray-800 font-sans">
+        <Sidebar />
 
-      <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-6xl space-y-6">
-          <Header
-            accounts={accounts}
-            allAccountsOption={allAccountsOption}
-            selectedAccount={selectedAccount}
-            onAccountSelect={handleAccountSelect}
-            onAddAccount={() => setIsAddAccountModalOpen(true)}
-            handleDeleteAccount={handleDeleteAccount}
-            onLogout={handleLogout}
-          />
-          <KpiCards
-            totalExpenses={totalExpenses}
-            expensesCount={expensesCount}
-            totalPaid={totalPaid}
-            paidCount={paidCount}
-            totalPending={totalPending}
-            pendingCount={pendingCount}
-            selectedCardStatus={selectedCardStatus}
-            setSelectedCardStatus={setSelectedCardStatus}
-          />
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <Header
+              accounts={accounts}
+              allAccountsOption={allAccountsOption}
+              selectedAccount={selectedAccount}
+              onAccountSelect={handleAccountSelect}
+              onAddAccount={() => setIsAddAccountModalOpen(true)}
+              handleDeleteAccount={handleDeleteAccount}
+              onLogout={handleLogout}
+            />
+            <KpiCards
+              totalExpenses={totalExpenses}
+              expensesCount={expensesCount}
+              totalPaid={totalPaid}
+              paidCount={paidCount}
+              totalPending={totalPending}
+              pendingCount={pendingCount}
+              selectedCardStatus={selectedCardStatus}
+              setSelectedCardStatus={setSelectedCardStatus}
+            />
 
-          <TransactionsTable
-            filterTransactions={filteredTransactions}
-            transactions={accountTransactions}
-            setTransactions={setTransactions}
-            categoryTableHeader={categoryTableHeader}
-            setCategoryTableHeader={setCategoryTableHeader}
-            monthTableFilter={monthTableFilter}
-            setMonthTableFilter={setMonthTableFilter}
-            yearTableFilter={yearTableFilter}
-            setYearTableFilter={setYearTableFilter}
-            yearOptions={yearOptions}
-            startDate={startDate}
-            setStartDate={setStartDate}
-            endDate={endDate}
-            setEndDate={setEndDate}
-            categoryOptions={categoryOptions}
-            statusOptions={statusOptions}
-            monthOptions={monthOptions}
-            onPageDataChange={setPageTransactions}
-            onFilteredDataChange={setReportTransactions}
-            accounts={accounts}
-            selectedAccount={selectedAccount}
-            categories={categories}
-            setCategories={setCategories}
-            handleDeleteCategory={handleDeleteCategory}
-            isCategoryModalOpen={isCategoryModalOpen}
-            setIsCategoryModalOpen={setIsCategoryModalOpen}
-            handleCreateCategory={handleCreateCategory}
-            newCategoryName={newCategoryName}
-            setNewCategoryName={setNewCategoryName}
-            api_url={API_URL}
-          />
-          <RelatoryButtons
-            transactions={reportTransactions}
-            selectedAccount={selectedAccount}
-          />
-          <PastelCards transactions={filteredTransactions} />
-          <ChartsSection transactions={filteredTransactions} />
-        </div>
-      </main>
-      <AddAccountModal
-        isOpen={isAddAccountModalOpen}
-        onClose={() => setIsAddAccountModalOpen(false)}
-        onSubmit={handleCreateAccount}
-      />
-    </div>
+            <TransactionsTable
+              filterTransactions={filteredTransactions}
+              transactions={accountTransactions}
+              setTransactions={setTransactions}
+              categoryTableHeader={categoryTableHeader}
+              setCategoryTableHeader={setCategoryTableHeader}
+              monthTableFilter={monthTableFilter}
+              setMonthTableFilter={setMonthTableFilter}
+              yearTableFilter={yearTableFilter}
+              setYearTableFilter={setYearTableFilter}
+              yearOptions={yearOptions}
+              startDate={startDate}
+              setStartDate={setStartDate}
+              endDate={endDate}
+              setEndDate={setEndDate}
+              categoryOptions={categoryOptions}
+              statusOptions={statusOptions}
+              monthOptions={monthOptions}
+              onPageDataChange={setPageTransactions}
+              onFilteredDataChange={setReportTransactions}
+              accounts={accounts}
+              selectedAccount={selectedAccount}
+              categories={categories}
+              setCategories={setCategories}
+              handleDeleteCategory={handleDeleteCategory}
+              isCategoryModalOpen={isCategoryModalOpen}
+              setIsCategoryModalOpen={setIsCategoryModalOpen}
+              handleCreateCategory={handleCreateCategory}
+              newCategoryName={newCategoryName}
+              setNewCategoryName={setNewCategoryName}
+              api_url={API_URL}
+            />
+            <RelatoryButtons
+              transactions={reportTransactions}
+              selectedAccount={selectedAccount}
+            />
+            <PastelCards transactions={filteredTransactions} />
+            <ChartsSection transactions={filteredTransactions} />
+          </div>
+        </main>
+        <AddAccountModal
+          isOpen={isAddAccountModalOpen}
+          onClose={() => setIsAddAccountModalOpen(false)}
+          onSubmit={handleCreateAccount}
+        />
+      </div>
+    </>
   );
 }

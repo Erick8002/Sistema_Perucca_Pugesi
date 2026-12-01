@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, FileSpreadsheet, FileText, Printer, Send } from 'lucide-react';
+import { toast, Toaster } from 'sonner';
 
 const columns = [
   { key: 'conta', label: 'Conta', align: 'left' },
@@ -240,7 +241,7 @@ export default function RelatoryButtons({
       setIsExportMenuOpen(false);
     } catch (error) {
       console.error('Erro ao exportar relatório para Excel:', error);
-      window.alert('Não foi possível exportar o relatório para Excel.');
+      toast.error('Não foi possível exportar o relatório para Excel.');
     }
   };
 
@@ -575,14 +576,14 @@ export default function RelatoryButtons({
       setIsExportMenuOpen(false);
     } catch (error) {
       console.error('Erro ao exportar relatório para PDF:', error);
-      window.alert('Não foi possível exportar o relatório para PDF.');
+      toast.error('Não foi possível exportar o relatório para PDF.');
     }
   };
 
   const handlePrint = () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
-      window.alert('Permita pop-ups para imprimir o relatório.');
+      toast.warning('Permita pop-ups para imprimir o relatório.');
       return;
     }
 
@@ -746,12 +747,13 @@ export default function RelatoryButtons({
     navigator.clipboard
       .writeText(body)
       .then(() => {
-        alert(
+        toast.success(
           'Relatório gerado!\n\nO texto do e-mail foi copiado para a sua área de transferência. Cole-o na mensagem para a contabilidade.',
         );
       })
       .catch((err) => {
         console.error('Erro ao copiar texto: ', err);
+        toast.error(err);
       });
 
     window.open('https://outlook.office.com/mail/', '_blank');

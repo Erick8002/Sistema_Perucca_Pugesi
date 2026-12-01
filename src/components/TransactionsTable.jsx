@@ -7,6 +7,7 @@ import { TransactionDetailsDrawer } from "./TransactionDetailsDrawer";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import { Search, FileText, Plus, BetweenHorizonalEnd, FileCode, Barcode, Receipt } from "lucide-react";
 import { createPortal } from "react-dom";
+import { toast, Toaster } from "sonner";
 
 export default function TransactionsTable({
   filterTransactions,
@@ -55,7 +56,7 @@ export default function TransactionsTable({
   const isEditing = Boolean(editingTransaction?.id);
   const handleSaveTransaction = async (newTransaction) => {
     if (!newTransaction.account_id) {
-      alert("Selecione uma conta antes de criar uma transação.");
+      toast.warning("Selecione uma conta antes de criar uma transação.");
       return;
     }
 
@@ -174,6 +175,8 @@ export default function TransactionsTable({
         setTransactions((prev) => [...formatedTransactions, ...prev]);
       }
 
+      toast.success("Transação salva com sucesso.")
+
       setIsModalOpen(false);
       setEditingTransaction(null);
       setCurrentPage(1);
@@ -181,7 +184,7 @@ export default function TransactionsTable({
 
     } catch (error) {
       console.error("Erro ao salvar transação: ", error);
-      alert(error.message || "Falha ao salvar a transação.");
+      toast.error(error.message || "Falha ao salvar a transação.");
       return false;
     }
   };

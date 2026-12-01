@@ -3,6 +3,7 @@ import CustomSelect from './CustomSelect';
 import { X, Upload, Calendar } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { createPortal } from 'react-dom';
+import { toast, Toaster } from 'sonner';
 
 const parseCurrencyInput = (value) => {
     const normalizedValue = String(value)
@@ -242,7 +243,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
       setLoading(true);
 
       if (!formData.fornecedor || !formData.valor || categoria === "Selecione" ) {
-        alert('Por favor, preencha os campos obrigatórios.');
+        toast.warning('Por favor, preencha os campos obrigatórios.');
         setLoading(false)
         return;
       }
@@ -250,7 +251,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
       const parsedValue = parseCurrencyInput(formData.valor);
 
       if (parsedValue < 0) {
-        alert('Informe um valor válido maior que zero.');
+        toast.warning('Informe um valor válido maior que zero.');
         setLoading(false);
         return;
       }
@@ -355,7 +356,8 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           installment: formData.installment || '1',
           group_id: formData.group_id
         });
-
+        
+        toast.success("Transação salva com sucesso");
         if (saved === false) return;
 
         if (typeof setAttachedFiles === 'function')setAttachedFiles([]);
@@ -364,7 +366,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
 
       } catch (error) {
         console.error('Erro ao processar o envio da transação: ', error);
-        alert('Ocorreu um erro ao salvar a transação com os anexos');
+        toast.error('Ocorreu um erro ao salvar a transação com os anexos');
       } finally {
         setLoading(false);
       }
