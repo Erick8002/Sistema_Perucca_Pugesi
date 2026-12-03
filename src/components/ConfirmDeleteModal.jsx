@@ -10,8 +10,8 @@ export default function ConfirmDeleteModal({ isOpen, onClose, onConfirm, title, 
   const handleConfirm = async () => {
     setLoading(true);
     try {
-      toast.success("Transação deletada com sucesso");
       await onConfirm(); // Executa a função de exclusão passada por prop
+      toast.success("Transação deletada com sucesso");
     } catch (error) {
       toast.error("Erro ao excluir:", error);
     } finally {
