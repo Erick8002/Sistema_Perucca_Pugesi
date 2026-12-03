@@ -374,53 +374,50 @@ export default function App() {
   const handleDeleteCategory = async (e, categoryToDelete) => {
       e.stopPropagation();
       e.preventDefault();
-      
-      toast.warning(`Excluir a categoria "${categoryToDelete}"?`, {
-        description: "Essa ação não pode ser desfeita.",
-        duration: 5000,
-        action: {
-          label: "Excluir",
-          onClick: async () => {
-            try {
-              toast.success(`Categoria "${categoryToDelete}" excluída!`);
-            } catch (error) {
-              toast.error("Erro ao excluir categoria.");
-            }
-          },
-        },
-        cancel: {
-          label: "Cancelar",
-        },
-      });
 
       try {
         const encodedName = encodeURIComponent(categoryToDelete);
-        const response = await fetch(`${API_URL}/api/transactions/categories/${encodedName}`, {
-          method: "DELETE"
+
+        toast.warning(`Excluir a categoria "${categoryToDelete}"?`, {
+          description: "Essa ação não pode ser desfeita.",
+          duration: 5000,
+          action: {
+            label: "Excluir",
+            onClick: async () => {
+              try {
+                const response = await fetch(`${API_URL}/api/transactions/categories/${encodedName}`, {
+                  method: "DELETE"
+                });
+
+                if(!response.ok) {
+                  const errorData = await response.json().catch(() => (({})));
+                  throw new Error(errorData.error || "Erro ao excluir categoria.");
+                }
+
+                setCategories((prev) => {
+                  const updateCategories = prev.filter((cat) => {
+                    const name = typeof cat === 'object' ? cat.name : cat;
+                    return name !== categoryToDelete;
+                  });
+
+                  return updateCategories;
+                });
+
+                if(categoria === categoryToDelete) {
+                  setCategoria("");
+                }
+                toast.success(`Categoria "${categoryToDelete}" excluída!`);
+              } catch (error) {
+                toast.error("Erro ao excluir categoria.");
+              }
+            },
+          },
+          cancel: {
+            label: "Cancelar",
+          },
         });
-
-        if(!response.ok) {
-          const errorData = await response.json().catch(() => (({})));
-          throw new Error(errorData.error || "Erro ao excluir categoria.");
-        }
-
-        setCategories((prev) => {
-          const updatedCategories = prev.filter((cat) => {
-            const name = typeof cat === 'object' ? cat.name : cat;
-            return name !== categoryToDelete;
-          });
-
-          return updatedCategories;
-        });
-
-        console.log("CATEGORIA DELETAR: ", categoryToDelete);
-
-        if(categoria === categoryToDelete) {
-          setCategoria("");
-        }
       } catch(error) {
-        console.error("Erro ao excluir categoria: ", error.message);
-        toast.error(error.message);
+        toast.error(error.message || "Erro ao preparar exclusão");
       }
     };
 
