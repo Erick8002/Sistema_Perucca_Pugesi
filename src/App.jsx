@@ -447,7 +447,9 @@ export default function App() {
 
         setCategories((prev) => [...prev, createdCategory]);
 
-        return createdCategory  
+        toast.success(`Categoria ${categoryName} criada com sucesso.`);
+
+        return createdCategory;
       } catch (error) {
         console.error("Erro ao criar categoria:", error.message);
         toast.error(error.message);
