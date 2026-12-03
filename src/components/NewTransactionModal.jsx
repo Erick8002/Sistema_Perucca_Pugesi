@@ -154,6 +154,15 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
       }
     }, [editingTransaction, isOpen, isEditing]);
 
+    useEffect(() => {
+      if (editingTransaction) {
+        setFormData({
+          ...editingTransaction,
+          account_id: editingTransaction.accountId
+        });
+      }
+    }, [editingTransaction]);
+
     const resetForm = () => {
       setFormData(initialFormState);
       setCategoria('Selecione');
@@ -240,6 +249,8 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
         
         setLinkInput("");
     }
+
+    const selectedAccountObj = accounts.find((acc) => String(acc.id) === String(formData.account_id)) || null;
     
     const handleSubmit = async (e) => {
       e.preventDefault();
@@ -336,8 +347,6 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
             }
           }
         }
-        
-        console.log("URLS GERADAS E MAPEADAS:", uploadedUrls);
 
         const selectedCategoryObject = categories.find(
           (cat) => (typeof cat === 'object' ?  cat.name : cat) === categoria
@@ -349,7 +358,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           ...(editingTransaction || {}),
           ...formData,
           ...uploadedUrls,
-          account_id: account.id,
+          account_id: selectedAccountObj.id,
           descricao: formData.descricao?.trim() || "",
           category_id: categoryIdToSend,
           categoria: categoria,
@@ -363,7 +372,6 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
         if (saved === false) return;
         
         if (typeof setAttachedFiles === 'function')setAttachedFiles([]);
-        
         toast.success("Transação salva com sucesso");
         resetForm();
         onClose();
@@ -386,8 +394,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
       }
     };
 
-    const selectedAccountObj = accounts.find((acc) => String(acc.id) === String(formData.account_id)) || null;
-    console.log("CONTA SELECIONADA: ", selectedAccountObj);
+
 
     if(!isOpen) return null;
     return (
