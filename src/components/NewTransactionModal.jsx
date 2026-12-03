@@ -360,10 +360,11 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           group_id: formData.group_id
         });
         
-        toast.success("Transação salva com sucesso");
         if (saved === false) return;
-
+        
         if (typeof setAttachedFiles === 'function')setAttachedFiles([]);
+        
+        toast.success("Transação salva com sucesso");
         resetForm();
         onClose();
 
