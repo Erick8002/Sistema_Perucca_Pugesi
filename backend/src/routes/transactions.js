@@ -120,6 +120,7 @@ router.get("/", async (req, res) => {
                 t.xml_url,
                 t.boleto_url,
                 t.receipt_url,
+                t.other_url,
                 t.paid_at
             FROM accounts a
             JOIN transactions t
@@ -155,6 +156,7 @@ router.post("/", async (req, res) => {
     xml_url = null,
     boleto_url = null,
     receipt_url = null,
+    other_url = null,
     paid_at
   } = req.body;
   
@@ -207,11 +209,12 @@ router.post("/", async (req, res) => {
                 xml_url,
                 boleto_url,
                 receipt_url,
+                other_url,
                 category_id,
                 descricao,
                 paid_at
                 )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
             RETURNING *
           `,
         [
@@ -228,6 +231,7 @@ router.post("/", async (req, res) => {
           xml_url,
           boleto_url,
           receipt_url,
+          other_url,
           finalCategoryId,
           descricao ?? null,
           paid_at
@@ -385,7 +389,7 @@ router
       const { id } = req.params;
 
       const selectResult = await pool.query(
-        `SELECT nfe_url, xml_url, boleto_url, receipt_url
+        `SELECT nfe_url, xml_url, boleto_url, receipt_url, other_url
         FROM transactions
         WHERE id = $1`,
         [id]
@@ -402,12 +406,13 @@ router
         transaction.xml_url,
         transaction.boleto_url,
         transaction.receipt_url,
+        transaction.other_url
       ].filter(Boolean);
 
       for (const url of fileUrls) {
         const checkResult = await pool.query(
           `SELECT COUNT(*) FROM transactions
-          WHERE (nfe_url = $1 OR xml_url = $1 OR boleto_url = $1 OR receipt_url = $1)
+          WHERE (nfe_url = $1 OR xml_url = $1 OR boleto_url = $1 OR receipt_url = $1 OR other_url = $1)
           AND id != $2`,
           [url, id]
         );
@@ -480,6 +485,7 @@ router
       xml_url,
       boleto_url,
       receipt_url,
+      other_url,
       paid_at
     } = req.body;
 
@@ -497,7 +503,7 @@ router
 
       // 1. Busca os arquivos atuais salvos no banco ANTES da atualização
       const currentTxResult = await pool.query(
-        `SELECT nfe_url, xml_url, boleto_url, receipt_url FROM transactions WHERE id = $1`,
+        `SELECT nfe_url, xml_url, boleto_url, receipt_url, other_url FROM transactions WHERE id = $1`,
         [numericId]
       );
 
@@ -512,12 +518,14 @@ router
       const finalXmlUrl = xml_url ?? null;
       const finalBoletoUrl = boleto_url ?? null;
       const finalReceiptUrl = receipt_url ?? null;
+      const finalOtherUrl = other_url ?? null;
 
       const fileFields = [
         { oldUrl: currentData.nfe_url, newUrl: finalNfeUrl },
         { oldUrl: currentData.xml_url, newUrl: finalXmlUrl },
         { oldUrl: currentData.boleto_url, newUrl: finalBoletoUrl },
         { oldUrl: currentData.receipt_url, newUrl: finalReceiptUrl },
+        { oldUrl: currentData.other_url, newUrl: finalOtherUrl }
       ];
 
       // 2. Para cada campo, verifica se mudou ou foi removido
@@ -530,7 +538,7 @@ router
           // Verifica se o arquivo antigo ainda é usado em OUTRA transação
           const checkResult = await pool.query(
             `SELECT COUNT(*) FROM transactions
-            WHERE (nfe_url = $1 OR xml_url = $1 OR boleto_url = $1 OR receipt_url = $1)
+            WHERE (nfe_url = $1 OR xml_url = $1 OR boleto_url = $1 OR receipt_url = $1 OR other_url = $1)
             AND id != $2`,
             [field.oldUrl, numericId]
           );
@@ -595,9 +603,10 @@ router
           xml_url = $8,
           boleto_url = $9, 
           receipt_url = $10,
-          paid_at = $11,
-          descricao = CASE WHEN $12 THEN $13 ELSE descricao END
-        WHERE id = $14
+          other_url = $11,
+          paid_at = $12,
+          descricao = CASE WHEN $13 THEN $14 ELSE descricao END
+        WHERE id = $15
         RETURNING *;
         `, 
         [
@@ -611,6 +620,7 @@ router
           finalXmlUrl, 
           finalBoletoUrl, 
           finalReceiptUrl,
+          finalOtherUrl,
           paid_at,
           descricao !== undefined,
           descricao ?? null,

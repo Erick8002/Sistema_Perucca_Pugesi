@@ -5,7 +5,7 @@ import { ActionMenu } from "./ActionMenu";
 import { NewTransactionModal } from "./NewTransactionModal";
 import { TransactionDetailsDrawer } from "./TransactionDetailsDrawer";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
-import { Search, FileText, Plus, BetweenHorizonalEnd, FileCode, Barcode, Receipt } from "lucide-react";
+import { Search, FileText, Plus, BetweenHorizonalEnd, FileCode, Barcode, Receipt, Paperclip } from "lucide-react";
 import { createPortal } from "react-dom";
 import { toast, Toaster } from "sonner";
 
@@ -101,6 +101,7 @@ export default function TransactionsTable({
         xml_url: newTransaction.xml_url || null,
         boleto_url: newTransaction.boleto_url || null,
         receipt_url: newTransaction.receipt_url || null,
+        other_url: newTransaction.other_url || null,
         paid_at: newTransaction.paid_at || null
       }
       console.log("Payload enviado para API: ", payload);
@@ -142,7 +143,8 @@ export default function TransactionsTable({
         nfe_url: responseData.nfe_url,
         boleto_url: responseData.boleto_url,
         xml_url: responseData.xml_url,
-        receipt_url: responseData.receipt_url
+        receipt_url: responseData.receipt_url,
+        other_url: responseData.other_url
       };
 
       setTransactions((prev) =>
@@ -168,7 +170,8 @@ export default function TransactionsTable({
           nfe_url: item.nfe_url,
           boleto_url: item.boleto_url,
           xml_url: item.xml_url,
-          receipt_url: item.receipt_url
+          receipt_url: item.receipt_url,
+          other_url: item.other_url
         }));
 
         // Adiciona as novas parcelas no topo da lista
@@ -736,7 +739,7 @@ export default function TransactionsTable({
                           
                           {/* NF-e */}
                           
-                            {item.nfe_url && (<a 
+                          {item.nfe_url && (<a 
                               href={item.nfe_url} 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -753,7 +756,7 @@ export default function TransactionsTable({
 
                           {/* XML */}
                           
-                            {item.xml_url && (<button 
+                          {item.xml_url && (<button 
                               type="button"
                               title="Baixar Arquivo XML"
                               className="p-1 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rounded"
@@ -784,7 +787,7 @@ export default function TransactionsTable({
 
                           {/* Boleto */}
                           
-                            {item.boleto_url && (<a 
+                          {item.boleto_url && (<a 
                               href={item.boleto_url} 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -800,7 +803,7 @@ export default function TransactionsTable({
 
                           {/* Comprovante */}
                         
-                            {item.receipt_url && (<a 
+                          {item.receipt_url && (<a 
                               href={item.receipt_url} 
                               target="_blank" 
                               rel="noopener noreferrer"
@@ -811,6 +814,22 @@ export default function TransactionsTable({
                               }}
                             >
                               <Receipt className="w-4 h-4" />
+                            </a>
+                          )}
+
+                          {/* Outros */}
+                          {item.other_url && (
+                            <a 
+                              href={item.other_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Outros arquivos"
+                              className="p-1 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rouded"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                              }}
+                            >
+                              <Paperclip className="w-4 h-4" />
                             </a>
                           )}
 

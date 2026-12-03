@@ -123,12 +123,13 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           nfe_url: 'nfe_url',
           xml_url: 'xml_url',
           boleto_url: 'boleto_url',
-          receipt_url: 'receipt_url'
+          receipt_url: 'receipt_url',
+          other_url: 'other_url'
         };
 
         const existingFiles = [];
 
-        ['nfe_url', 'xml_url', 'boleto_url', 'receipt_url'].forEach((column) => {
+        ['nfe_url', 'xml_url', 'boleto_url', 'receipt_url', 'other_url'].forEach((column) => {
           if(editingTransaction[column]) {
             const rawFileName = editingTransaction[column].split('/').pop();
             const cleanName = rawFileName.includes('-')
@@ -277,6 +278,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           xml_url: null,
           boleto_url: null,
           receipt_url: null,
+          other_url: null
         };
 
         const typeToColumnMap = {
@@ -293,7 +295,12 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
           'comprovante': 'receipt_url',
           'comprovante_url': 'receipt_url',
           'receipt': 'receipt_url',
-          'receipt_url': 'receipt_url'
+          'receipt_url': 'receipt_url',
+          'Outros': 'other_url',
+          'outros': 'other_url',
+          'Other': 'other_url',
+          'other': 'other_url',
+          'other_url': 'other_url'
         };
 
         const folderMap = {
@@ -663,6 +670,7 @@ export function NewTransactionModal({ isOpen, onClose, onSave, categoryOptions, 
                           <option value="nfe_url">Nota Fiscal (NF-e)</option>
                           <option value="xml_url">XML</option>
                           <option value="receipt_url">Comprovante</option>
+                          <option value="other_url">Outros</option>
                         </select>
 
                         <button
