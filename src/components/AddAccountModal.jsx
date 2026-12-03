@@ -66,6 +66,7 @@ export default function AddAccountModal({
 
     try {
       await onSubmit(account);
+      toast.success("Conta adicionada com sucesso");
       setFormData(initialFormData);
       onClose();
     } catch (submitError) {
@@ -76,7 +77,6 @@ export default function AddAccountModal({
           : 'Não foi possível salvar a conta. Tente novamente.',
       );
     } finally {
-      toast.success("Conta adicionada com sucesso");
       setLoading(false);
     }
   };
