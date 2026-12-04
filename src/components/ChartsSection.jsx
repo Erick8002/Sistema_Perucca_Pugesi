@@ -23,7 +23,7 @@ const parseCurrency = (value) => {
   return Number(numericString) || 0;
 };
 
-export default function ChartsSection({ transactions = [] }) {
+export default function ChartsSection({ transactions = [], accountTransactions = [] }) {
   const categoryTotals = transactions.reduce((acc, item) => {
     if (!item?.categoria) return acc;
 
@@ -46,33 +46,63 @@ export default function ChartsSection({ transactions = [] }) {
     : 'conic-gradient(#E5E7EB 0% 100%)';
 
   const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  const monthlyValues = Array.from({ length: 6 }, (_, index) => {
-    const date = new Date();
-    date.setMonth(date.getMonth() - (5 - index));
-    date.setDate(1);
+  
+  const now = new Date();
 
-    const monthIndex = date.getMonth();
+  const lastSixMonths = Array.from({length: 6}, (_, index) => {
+    const offset = index - 5;
+    const date = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+
     const year = date.getFullYear();
-    const monthKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-
-    const total = transactions.reduce((acc, transaction) => {
-      if (!transaction?.vencimento) return acc;
-
-      const [transactionYear, transactionMonth] = transaction.vencimento.split('-');
-      if (`${transactionYear}-${transactionMonth}` === monthKey) {
-        return acc + parseCurrency(transaction.valor);
-      }
-
-      return acc;
-    }, 0);
-
+    const monthIndex = date.getMonth();
+    const yearMonthKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
     return {
+      key: yearMonthKey,
       label: monthNames[monthIndex],
-      value: total,
     };
   });
 
-  const maxMonthlyValue = Math.max(...monthlyValues.map((item) => item.value), 1);
+  const monthlyValues = lastSixMonths.map(({ key, label }) => {
+    const total = (accountTransactions || []).reduce((acc, transaction) => {
+      if(!transaction.vencimento) return acc;
+
+      const transactionYearMonth = transaction.vencimento.slice(0, 7);
+
+      return transactionYearMonth === key
+        ? acc + Number(transaction.valor || 0)
+        : acc
+    }, 0);
+
+    return { label, value: total };
+  });
+
+  const maxMonthlyValue = Math.max(...monthlyValues.map((item) => item.value), 0);
+
+  // const monthlyValues = Array.from({ length: 6 }, (_, index) => {
+  //   const date = new Date();
+  //   date.setMonth(date.getMonth() - (5 - index));
+  //   date.setDate(1);
+
+  //   const monthIndex = date.getMonth();
+  //   const year = date.getFullYear();
+  //   const monthKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+
+  //   const total = transactions.reduce((acc, transaction) => {
+  //     if (!transaction?.vencimento) return acc;
+
+  //     const [transactionYear, transactionMonth] = transaction.vencimento.split('-');
+  //     if (`${transactionYear}-${transactionMonth}` === monthKey) {
+  //       return acc + parseCurrency(transaction.valor);
+  //     }
+
+  //     return acc;
+  //   }, 0);
+
+  //   return {
+  //     label: monthNames[monthIndex],
+  //     value: total,
+  //   };
+  // });
 
   return (
     <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-2">

@@ -523,7 +523,10 @@ export default function App() {
               selectedAccount={selectedAccount}
             />
             <PastelCards transactions={filteredTransactions} />
-            <ChartsSection transactions={filteredTransactions} />
+            <ChartsSection 
+              transactions={filteredTransactions} 
+              accountTransactions={accountTransactions}
+            />
           </div>
         </main>
         <AddAccountModal
