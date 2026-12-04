@@ -101,8 +101,8 @@ router.post("/automation", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(`
-            SELECT 
-                a.name AS nome,
+            SELECT
+                a.name AS nome_conta,
                 t.id,
                 t.account_id AS account_id,
                 t.due_date AS data_vencimento,

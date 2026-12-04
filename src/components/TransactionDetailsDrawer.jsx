@@ -9,6 +9,7 @@ import {
   AlertCircle,
   Layers,
   Check,
+  Building2,
 } from "lucide-react";
 
 export function TransactionDetailsDrawer({
@@ -100,7 +101,19 @@ export function TransactionDetailsDrawer({
           </div>
 
           {/* Detalhes da Fatura */}
-          <div className="space-y-4 pt-2">
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-3.5 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+              <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
+                <Building2 className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs text-slate-400">Conta</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  {transaction.account_name}
+                </p>
+              </div>
+            </div>
+
             <div className="flex items-center gap-3.5 p-3 rounded-xl hover:bg-slate-50 transition-colors">
               <div className="p-2.5 rounded-lg bg-indigo-50 text-indigo-600">
                 <Tag className="w-4 h-4" />

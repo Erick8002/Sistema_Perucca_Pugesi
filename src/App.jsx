@@ -173,6 +173,7 @@ export default function App() {
         const formattedTransactions = transactionData.map((t) => ({
           id: t.id,
           accountId: t.account_id,
+          account_name: t.nome_conta,
           vencimento: t.data_vencimento?.slice(0, 10),
           fornecedor: t.fornecedor,
           descricao: t.descricao,
