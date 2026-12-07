@@ -2,15 +2,9 @@ import supabase from "../../services/supabase.js";
 import express from "express";
 import pool from "../db.js";
 import crypto from "crypto";
-// import { createClient } from "@supabase/supabase-js";
 
 const router = express.Router();
 const supabaseClient = supabase?.storage ? supabase : supabase?.storage;
-
-// const supabaseAdmin = createClient(
-//   process.env.SUPABASE_URL,
-//   process.env.SPUABASE_SERVICE_ROLE_KEY
-// );
 
 console.log("OBJETO SUPABASE IMPORTADO: ", !!supabaseClient?.storage);
 
