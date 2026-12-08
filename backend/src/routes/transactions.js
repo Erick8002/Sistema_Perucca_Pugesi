@@ -24,43 +24,6 @@ router.post("/categories", createCategory);
 // rota deletar categoria 
 router.delete("/categories/:name", deleteCategory);
 
-router.put("/group/:groupId", async (req, res) => {
-  const { groupId } = req.params;
-  const { supplier, category, descricao } = req.body;
-
-  if (descricao !== undefined && descricao !== null && typeof descricao !== "string") {
-    return res.status(400).json({ error: "O campo descricao deve ser um texto." });
-  }
-
-  try {
-    const result = await pool.query(
-      `
-        UPDATE transactions
-        SET
-          supplier = $1,
-          category = $2,
-          descricao = CASE WHEN $3 THEN $4 ELSE descricao END
-        WHERE group_id = $5
-        RETURNING *;
-        `,
-      [supplier, category, descricao !== undefined, descricao ?? null, groupId]
-    );
-
-    if (result.rows.length === 0) {
-      return res
-        .status(404)
-        .json({ error: "Nenhuma transação encontrada para esse grupo." });
-    }
-
-    return res.json(result.rows);
-  } catch (error) {
-    console.error("Erro ao atualizar grupo de transações: ", error.message);
-    return res
-      .status(500)
-      .json({ error: "Erro interno ao atualizar o grupo." });
-  }
-});
-
 // 4. Rotas por ID (/:id) - PATCH, DELETE e PUT
 router
   .route("/:id")
