@@ -1,5 +1,5 @@
 import supabase from "../../services/supabase.js";
-import pool from "../db";
+import pool from "../db.js";
 import crypto from "crypto";
 
 const supabaseClient = supabase?.storage ? supabase : supabase?.storage;
