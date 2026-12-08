@@ -1,13 +1,7 @@
-import supabase from "../../services/supabase.js";
 import express from "express";
-import pool from "../db.js";
-import crypto from "crypto";
 import { getTransactions, createTransaction, getCategories, createCategory, deleteCategory, updateTransactionStatus, deleteTransaction, updateTransaction } from "../controllers/transactionsController.js";
 
 const router = express.Router();
-const supabaseClient = supabase?.storage ? supabase : supabase?.storage;
-
-console.log("OBJETO SUPABASE IMPORTADO: ", !!supabaseClient?.storage);
 
 // 1. GET / - Listar transações
 router.get("/", getTransactions);
