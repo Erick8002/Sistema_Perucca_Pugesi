@@ -241,3 +241,30 @@ export async function deleteCategory(req, res) {
     return res.status(500).json({ error: "Erro ao excluir categoria"});
   }
 }
+
+export async function updateTransactionStatus(req, res) {
+  const id = parseInt(req.params.id, 10);
+  const { status, paid_at } = req.body;
+
+  try {
+    const result = await pool.query(
+      "UPDATE transactions SET status = $1, paid_at = $2 WHERE id = $3 RETURNING *",
+      [status, paid_at, id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Transação não encontrada" });
+    }
+
+    return res.status(200).json({
+      message: "Status atualizado com sucesso",
+      data: result.rows[0],
+    });
+  } catch (error) {
+    console.error("❌ Erro no PostgreSQL:", error);
+    return res.status(500).json({
+      error: "Erro interno ao atualizar no banco",
+      detail: error.message,
+    });
+  }
+}
