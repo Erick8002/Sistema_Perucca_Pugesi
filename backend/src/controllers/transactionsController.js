@@ -178,6 +178,88 @@ export async function createTransaction(req, res) {
   }
 }
 
+export async function deleteTransaction(req, res) {
+  try {
+    const { id } = req.params;
+
+    const selectResult = await pool.query(
+      `SELECT nfe_url, xml_url, boleto_url, receipt_url, other_url
+      FROM transactions
+      WHERE id = $1`,
+      [id]
+    );
+
+    if (selectResult.rowCount === 0) {
+      return res.status(404).json({ error: "Transação não encontrada" });
+    }
+
+    const transaction = selectResult.rows[0];
+
+    const fileUrls = [
+      transaction.nfe_url,
+      transaction.xml_url,
+      transaction.boleto_url,
+      transaction.receipt_url,
+      transaction.other_url
+    ].filter(Boolean);
+
+    for (const url of fileUrls) {
+      const checkResult = await pool.query(
+        `SELECT COUNT(*) FROM transactions
+        WHERE (nfe_url = $1 OR xml_url = $1 OR boleto_url = $1 OR receipt_url = $1 OR other_url = $1)
+        AND id != $2`,
+        [url, id]
+      );
+
+      const isUsedElsewhere = parseInt(checkResult.rows[0].count, 10) > 0;
+
+      if (!isUsedElsewhere) {
+        // Extrai diretamente o objeto { bucketName, relativePath }
+        const storageData = extractStoragePath(url);
+
+        if (storageData) {
+          const { bucketName, relativePath } = storageData;
+
+          console.log(`TENTANDO DELETAR DO BUCKET "${bucketName}": ${relativePath}`);
+
+          if (supabaseClient && supabaseClient.storage) {
+            const { error: storageError } = await supabaseClient.storage
+              .from(bucketName)
+              .remove([relativePath]);
+
+            if (storageError) {
+              console.error(`Erro ao deletar arquivo (${relativePath}) do Supabase: `, storageError.message);
+            } else {
+              console.log(`Arquivo ${relativePath} deletado com sucesso do Supabase!`);
+            }
+          } else {
+            console.log("Instância do Supabase ou Storage não está definida.");
+          }
+        } else {
+          console.warn(`Não foi possível extrair caminho do storage da URL: ${url}`);
+        }
+      }
+    }
+
+    const result = await pool.query(
+      `DELETE FROM transactions WHERE id = $1 RETURNING id`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Transação não encontrada ao deletar do banco." });
+    }
+
+    return res.json({
+      message: "Transação e arquivos associados excluídos com sucesso",
+      id: result.rows[0].id,
+    });
+  } catch (error) {
+    console.error("Erro ao excluir transação: ", error.message);
+    return res.status(500).json({ error: "Erro ao excluir transação" });
+  }
+}
+
 export async function getCategories(req, res) {
   try {
     const result = await pool.query(`SELECT id, name FROM categories ORDER BY name ASC`);
