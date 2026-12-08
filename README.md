@@ -205,8 +205,6 @@ O conteúdo será servido na porta `8080`.
 | `POST` | `/api/transactions` | Cria uma ou várias parcelas |
 | `PATCH` | `/api/transactions/:id` | Atualiza o status e a data de pagamento |
 | `DELETE` | `/api/transactions/:id` | Exclui uma transação e arquivos não utilizados |
-| `PUT` | `/api/transactions/group/:groupId` | Atualiza os dados de um grupo parcelado |
-| `POST` | `/api/transactions/automation` | Cria transação via automação |
 
 ### Categorias
 
@@ -215,30 +213,6 @@ O conteúdo será servido na porta `8080`.
 | `GET` | `/api/transactions/categories` | Lista categorias |
 | `POST` | `/api/transactions/categories` | Cria uma categoria |
 | `DELETE` | `/api/transactions/categories/:name` | Exclui uma categoria |
-
-### Automação
-
-A rota `POST /api/transactions/automation` exige o cabeçalho:
-
-```http
-x-api-key: sua-chave-de-automacao
-```
-
-Exemplo de corpo:
-
-```json
-{
-  "account_id": 1,
-  "due_date": "2026-11-20",
-  "supplier": "Fornecedor exemplo",
-  "category": "Serviços",
-  "amount": 250,
-  "descricao": "Lançamento recebido por automação",
-  "status": "Pendente"
-}
-```
-
-Também são aceitos os aliases `data_vencimento`, `fornecedor`, `categoria` e `valor`.
 
 ## Estrutura dos dados
 
@@ -280,6 +254,7 @@ nfe_url
 xml_url
 boleto_url
 receipt_url
+other_url
 created_at
 updated_at
 ```
